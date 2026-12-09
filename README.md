@@ -1,396 +1,507 @@
+<div align="center">
+
 # Agentic Software Development Assistant
 
 ### An LLM-Powered AI Platform for Intelligent Code Generation, Analysis, Debugging & Developer Automation
 
-<p align="center">
+*Building smarter development workflows with Generative AI and agentic systems.*
 
-**Building Smarter Development Workflows with Generative AI and Agentic Systems**
+<br/>
 
-</p>
+![Status](https://img.shields.io/badge/status-active-success)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/backend-FastAPI-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/frontend-React-61DAFB?logo=react&logoColor=black)
+![LangChain](https://img.shields.io/badge/orchestration-LangChain-1C3C3C)
+![Gemini](https://img.shields.io/badge/LLM-Google%20Gemini-4285F4?logo=google&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
 
----
+[Live Demo](https://ai-coding-agent-omega-six.vercel.app) · [Report a Bug](../../issues) · [Request a Feature](../../issues)
 
-## Overview
-
-Agentic Software Development Assistant is an AI-powered developer support platform designed to simplify software development through intelligent code generation, analysis, debugging, and automated assistance.
-
-The application integrates Large Language Models (LLMs), LangChain, Google Gemini, and FastAPI to provide an interactive environment where developers can generate code, understand programming logic, identify errors, and receive intelligent development guidance.
-
-With a React-based frontend and Python backend, the platform connects user requests with AI-powered processing workflows to deliver relevant and context-aware programming assistance.
-
-The primary objective is to improve developer productivity, reduce debugging time, simplify complex programming tasks, and make AI-assisted software development more accessible.
-
-## Key Features
-
-- **AI Code Generation:** Generate programming code based on natural-language instructions.
-- **Code Analysis:** Analyze source code and explain its structure and functionality.
-- **Intelligent Debugging:** Identify potential coding errors and suggest corrections.
-- **Code Explanation:** Understand complex programming logic through AI-generated explanations.
-- **LLM Integration:** Utilize Google Gemini for intelligent code-related responses.
-- **LangChain Integration:** Connect language models with structured application workflows.
-- **AI Developer Assistance:** Provide conversational programming support.
-- **Interactive Interface:** Access AI coding capabilities through a React-based frontend.
-- **API-Based Architecture:** Handle frontend and AI processing communication through FastAPI.
+</div>
 
 ---
 
-## System Architecture
+## Table of Contents
 
-The following architecture illustrates the overall workflow between the user interface, backend services, LLM integration, and AI-generated programming assistance.
-
-```mermaid
-flowchart TD
-
-    A(["USER / DEVELOPER"]) --> B["React Frontend"]
-
-    B --> C["FastAPI Backend"]
-
-    C --> D["Request Validation & Processing"]
-
-    D --> E["Prompt Engineering"]
-
-    E --> F["LangChain Integration"]
-
-    F --> G["LLM Orchestration"]
-
-    G --> H["Google Gemini LLM"]
-
-    H --> I["AI Response Generation"]
-
-    I --> J["Response Processing"]
-
-    J --> K{"Request Type"}
-
-    K --> L["Code Generation"]
-    K --> M["Code Analysis"]
-    K --> N["Error Detection & Debugging"]
-    K --> O["Code Explanation"]
-
-    L --> P["Output Formatting"]
-    M --> P
-    N --> P
-    O --> P
-
-    P --> Q["FastAPI Response"]
-
-    Q --> R["React Frontend"]
-
-    R --> S(["AI-POWERED DEVELOPER ASSISTANCE"])
-
-    style A fill:#164e63,color:#ffffff,stroke:#0891b2
-    style H fill:#713f12,color:#ffffff,stroke:#eab308
-    style S fill:#166534,color:#ffffff,stroke:#22c55e
-    style F fill:#312e81,color:#ffffff,stroke:#818cf8
-    style K fill:#334155,color:#ffffff,stroke:#94a3b8
-```
+1. [Overview](#1-overview)
+2. [Key Features](#2-key-features)
+3. [System Architecture](#3-system-architecture)
+4. [Agent Workflow](#4-agent-workflow)
+5. [Request Lifecycle](#5-request-lifecycle)
+6. [Tech Stack](#6-tech-stack)
+7. [Project Structure](#7-project-structure)
+8. [Getting Started](#8-getting-started)
+9. [Configuration](#9-configuration)
+10. [API Reference](#10-api-reference)
+11. [Usage Examples](#11-usage-examples)
+12. [Deployment](#12-deployment)
+13. [Roadmap](#13-roadmap)
+14. [Contributing](#14-contributing)
+15. [Security](#15-security)
+16. [License](#16-license)
+17. [Author](#17-author)
 
 ---
 
-## How the System Works
+## 1. Overview
 
-The application follows an AI-powered request-processing workflow.
+**Agentic Software Development Assistant** is an AI coding assistant that goes beyond simple prompt-and-response chat. It uses **agentic workflows**: the system plans a task, picks the right tool or specialist agent, executes, reviews its own output, and returns a structured result.
 
-### 1. User Interaction
+It is designed to help developers with the full day-to-day cycle of writing software:
 
-- The developer accesses the application through the React frontend.
-- The user enters a programming-related question or instruction.
-- The request is submitted to the backend through API communication.
+- Generate new code from natural-language requirements
+- Analyze existing code for quality, structure, and complexity
+- Debug errors and propose verified fixes
+- Explain, refactor, document, and test code
 
-### 2. Backend Processing
+### Problem Statement
 
-- FastAPI receives the incoming request.
-- The backend validates and processes the user input.
-- The request is prepared for AI processing.
+Developers lose significant time on repetitive tasks: boilerplate, debugging stack traces, writing tests and docs, and understanding unfamiliar code. General-purpose chatbots help, but they lack structure, memory of context, and self-verification.
 
-### 3. Prompt Engineering
+### Solution
 
-- The user's instruction is converted into a structured prompt.
-- Relevant programming context is included.
-- The prompt is prepared for the language model.
-
-### 4. LLM Orchestration
-
-- LangChain manages the language-model interaction.
-- The configured Google Gemini model processes the prompt.
-- The model generates an appropriate response based on the request.
-
-### 5. AI Task Processing
-
-Depending on the user's request, the application provides:
-
-- Code generation.
-- Code analysis.
-- Debugging assistance.
-- Programming explanations.
-- Developer guidance.
-
-### 6. Response Generation
-
-- The generated response is processed by the backend.
-- The response is returned through FastAPI.
-- The React frontend displays the result to the developer.
+This project wraps a large language model (Google Gemini) inside an **agent orchestration layer** (LangChain) exposed through a **FastAPI** backend and a modern **React** frontend, so every request is routed, reasoned about, and validated before it reaches the user.
 
 ---
 
-## Core AI Technologies
-
-### 1. Large Language Models (LLMs)
-
-Large Language Models are the core intelligence behind the application.
-
-They understand natural-language programming instructions and generate relevant programming responses.
-
-**Applications:**
-- Code generation.
-- Code understanding.
-- Debugging assistance.
-- Natural-language explanations.
-
-### 2. Google Gemini
-
-Google Gemini provides the language-model capabilities used for processing developer requests and generating AI-powered programming responses.
-
-### 3. LangChain
-
-LangChain provides an integration layer for connecting language models with application workflows.
-
-**Applications:**
-- LLM integration.
-- Prompt management.
-- Model interaction.
-- Structured AI workflows.
-
-### 4. Prompt Engineering
-
-Prompt engineering helps structure user instructions to improve the relevance and clarity of AI-generated responses.
-
-### 5. FastAPI
-
-FastAPI provides the backend API infrastructure for receiving user requests, communicating with AI components, and returning generated responses.
-
----
-
-## Technology Stack
-
-| Category | Technologies |
-|---|---|
-| Programming Language | Python |
-| Frontend | React |
-| Backend | FastAPI |
-| LLM | Google Gemini |
-| LLM Framework | LangChain |
-| AI Architecture | LLM-Based AI Assistance |
-| AI Techniques | Prompt Engineering, Generative AI |
-| API Development | REST APIs |
-| Package Management | Python Packages, npm |
-| Version Control | Git, GitHub |
-
-## Project Structure
-
-```text
-Agentic-Software-Development-Assistant/
-│
-├── backend/
-│   ├── API endpoints
-│   ├── LLM integration
-│   ├── Prompt processing
-│   └── AI request handling
-│
-├── frontend/
-│   ├── React components
-│   ├── User interface
-│   ├── Coding assistant interface
-│   └── API integration
-│
-├── .gitignore
-│
-├── package-lock.json
-│
-└── README.md
-```
-
-*The descriptions represent logical responsibilities; retain the actual filenames and folders in your repository.*
-
----
-
-## Installation and Setup
-
-Follow these steps to run the application locally.
-
-### Prerequisites
-
-Make sure the following tools are installed:
-
-- Python 3.10+
-- Node.js
-- npm
-- Git
-- Google Gemini API Key
-
-### Step 1: Clone the Repository
-
-```bash
-git clone https://github.com/Mymudh/agentic-software-development-assistant.git
-```
-
-Navigate to the project directory:
-
-```bash
-cd agentic-software-development-assistant
-```
-
-### Step 2: Backend Setup
-
-Navigate to the backend folder:
-
-```bash
-cd backend
-```
-
-Create a virtual environment:
-
-```bash
-python -m venv venv
-```
-
-Activate the environment on Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-Install the required dependencies:
-
-```bash
-pip install -r requirements.txt
-```
-
-### Step 3: Configure Environment Variables
-
-Create a `.env` file in the appropriate backend directory.
-
-```env
-GEMINI_API_KEY=your_gemini_api_key
-```
-
-Replace the placeholder with your actual Gemini API key.
-
-**Security:** Never upload your API keys or sensitive environment variables to GitHub.
-
-### Step 4: Start the Backend Server
-
-Use the actual FastAPI application entry point configured in your project.
-
-```bash
-uvicorn main:app --reload
-```
-
-### Step 5: Frontend Setup
-
-Open another terminal and navigate to the frontend directory:
-
-```bash
-cd frontend
-```
-
-Install frontend dependencies:
-
-```bash
-npm install
-```
-
-Start the frontend development server:
-
-```bash
-npm run dev
-```
-
-The application should now be accessible through the configured local frontend address.
-
----
-
-## Application Capabilities
+## 2. Key Features
 
 | Capability | Description |
 |---|---|
-| Code Generation | Generates code from natural-language instructions |
-| Code Analysis | Explains code structure and functionality |
-| Debugging | Identifies potential errors and suggests fixes |
-| Code Explanation | Simplifies complex programming concepts |
-| AI Assistance | Provides conversational developer support |
-| LLM Integration | Uses Gemini for AI-powered responses |
+| **Code Generation** | Produces functions, classes, modules, and scripts from plain-English prompts in multiple languages. |
+| **Code Analysis** | Reviews code for readability, bugs, anti-patterns, and potential performance issues. |
+| **Intelligent Debugging** | Accepts code plus an error or stack trace, identifies the root cause, and suggests a fix. |
+| **Code Explanation** | Breaks down complex code into clear, step-by-step explanations. |
+| **Refactoring** | Suggests cleaner, more maintainable versions while preserving behavior. |
+| **Test & Doc Generation** | Generates unit tests and docstrings or documentation for existing code. |
+| **Agentic Reasoning** | Plan → Act → Observe → Refine loop for multi-step tasks. |
+| **Clean Web UI** | Responsive React interface with syntax-highlighted output. |
+| **REST API** | Well-structured FastAPI endpoints with automatic OpenAPI docs. |
 
 ---
 
-## Benefits
+## 3. System Architecture
 
-- Improves developer productivity.
-- Reduces time spent on routine coding tasks.
-- Simplifies programming concepts.
-- Supports faster debugging and code understanding.
-- Demonstrates practical applications of Generative AI.
-- Integrates frontend, backend, and LLM technologies into one platform.
+### 3.1 High-Level Block Diagram
 
-## Future Enhancements
+```mermaid
+flowchart LR
+    U([👤 Developer]) --> FE
 
-The platform can be extended with additional AI engineering capabilities:
+    subgraph FE_BOX [Presentation Layer]
+        FE[React Frontend<br/>Chat UI · Code Editor · Output Viewer]
+    end
 
-- Multi-Agent Software Development Workflows.
-- Autonomous Code Review Agents.
-- Repository-Level Code Understanding.
-- Automated Unit Test Generation.
-- Advanced Debugging and Error Correction.
-- LangGraph-Based Agent Orchestration.
-- Retrieval-Augmented Code Generation.
-- GitHub Repository Integration.
-- Code Execution and Validation Sandbox.
-- Model Evaluation and Response Quality Monitoring.
-- Multi-LLM Support.
-- MCP-Based Developer Tool Integration.
+    subgraph BE_BOX [Application Layer]
+        API[FastAPI Gateway<br/>Routing · Validation · CORS]
+        ORCH[Agent Orchestrator<br/>LangChain]
+    end
+
+    subgraph AI_BOX [Intelligence Layer]
+        LLM[(Google Gemini LLM)]
+        TOOLS[Tool Registry<br/>Generate · Analyze · Debug · Explain]
+        MEM[Conversation Memory]
+    end
+
+    FE <-->|HTTPS / JSON| API
+    API --> ORCH
+    ORCH <--> LLM
+    ORCH <--> TOOLS
+    ORCH <--> MEM
+```
+
+### 3.2 Layered View (Text Diagram)
+
+```text
+┌──────────────────────────────────────────────────────────────────┐
+│                        PRESENTATION LAYER                        │
+│     React  ·  Chat Interface  ·  Code Viewer  ·  Responsive UI   │
+└───────────────────────────────┬──────────────────────────────────┘
+                                │  REST / JSON
+┌───────────────────────────────▼──────────────────────────────────┐
+│                         APPLICATION LAYER                        │
+│   FastAPI  ·  Request Validation (Pydantic)  ·  Error Handling   │
+└───────────────────────────────┬──────────────────────────────────┘
+                                │
+┌───────────────────────────────▼──────────────────────────────────┐
+│                      AGENT ORCHESTRATION LAYER                   │
+│   LangChain  ·  Planner  ·  Router  ·  Executor  ·  Reviewer     │
+└───────────────┬──────────────────────────────────┬───────────────┘
+                │                                  │
+┌───────────────▼──────────────┐   ┌───────────────▼───────────────┐
+│       LLM PROVIDER           │   │          TOOLS / SKILLS       │
+│       Google Gemini          │   │  Codegen · Debug · Analyze    │
+└──────────────────────────────┘   └───────────────────────────────┘
+```
+
+### 3.3 Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| **Frontend** | Collects user input, renders responses, manages UI state. |
+| **API Gateway** | Validates requests, applies CORS, exposes REST endpoints. |
+| **Orchestrator** | Decides which agent or tool handles the task and manages the reasoning loop. |
+| **LLM (Gemini)** | Performs language understanding and code reasoning. |
+| **Tool Registry** | Encapsulated capabilities the agent can invoke. |
+| **Memory** | Preserves conversation context across turns. |
 
 ---
 
-## Deployment
+## 4. Agent Workflow
 
-**GitHub Repository:**
+The assistant follows an iterative **Plan → Act → Observe → Refine** loop.
 
-https://github.com/Mymudh/agentic-software-development-assistant
+```mermaid
+flowchart TD
+    A([User Request]) --> B[Intent Classification]
+    B --> C{Task Type?}
 
-**Live Application:**
+    C -->|Generate| D1[Code Generation Agent]
+    C -->|Analyze| D2[Code Analysis Agent]
+    C -->|Debug| D3[Debugging Agent]
+    C -->|Explain / Refactor| D4[Explanation & Refactor Agent]
 
-https://ai-coding-agent-omega-six.vercel.app/
+    D1 --> E[Draft Response]
+    D2 --> E
+    D3 --> E
+    D4 --> E
 
-## Skills Demonstrated
+    E --> F{Self-Review<br/>Quality Check}
+    F -->|Needs improvement| G[Refine with Feedback]
+    G --> E
+    F -->|Approved| H[Format Output]
+    H --> I([Response to User])
+```
 
-- Python Programming
-- Generative AI
-- Large Language Models (LLMs)
-- Google Gemini API
-- LangChain
-- Prompt Engineering
-- AI-Powered Code Generation
-- Code Analysis and Debugging
-- FastAPI
-- React
-- REST API Integration
-- Git and GitHub
+### Agent Roles
+
+```text
+┌────────────────┐   ┌────────────────┐   ┌────────────────┐   ┌────────────────┐
+│   Generator    │   │    Analyzer    │   │    Debugger    │   │    Reviewer    │
+│ ────────────── │   │ ────────────── │   │ ────────────── │   │ ────────────── │
+│ Writes new     │   │ Inspects code  │   │ Finds root     │   │ Validates and  │
+│ code from      │   │ for quality    │   │ cause of       │   │ improves the   │
+│ requirements   │   │ and issues     │   │ errors         │   │ final answer   │
+└────────────────┘   └────────────────┘   └────────────────┘   └────────────────┘
+```
 
 ---
 
-## Author
+## 5. Request Lifecycle
 
-**Shaik Maimood**
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Developer
+    participant F as React Frontend
+    participant A as FastAPI Backend
+    participant O as Agent Orchestrator
+    participant L as Gemini LLM
 
-AI/ML Engineer | Generative AI | LLMs | AI Agents | RAG
-
-**GitHub:** https://github.com/Mymudh
+    U->>F: Enter prompt / paste code
+    F->>A: POST /api/... (JSON)
+    A->>A: Validate payload
+    A->>O: Dispatch task
+    O->>L: Plan and generate
+    L-->>O: Draft result
+    O->>L: Self-review and refine
+    L-->>O: Final result
+    O-->>A: Structured response
+    A-->>F: JSON response
+    F-->>U: Render formatted output
+```
 
 ---
 
-<p align="center">
+## 6. Tech Stack
 
-**Agentic Software Development Assistant**
+| Layer | Technology |
+|---|---|
+| **Language** | Python, JavaScript |
+| **Backend Framework** | FastAPI, Uvicorn |
+| **AI Orchestration** | LangChain |
+| **LLM Provider** | Google Gemini |
+| **Frontend** | React |
+| **Validation** | Pydantic |
+| **Hosting** | Vercel (frontend), configurable for backend |
 
-*Empowering developers with intelligent, AI-driven software development.*
+---
 
-</p>
+## 7. Project Structure
+
+```text
+agentic-software-development-assistant/
+│
+├── backend/                  # FastAPI application
+│   ├── main.py               # App entry point
+│   ├── agents/               # Agent definitions (generator, debugger, ...)
+│   ├── tools/                # Tools available to the agents
+│   ├── routes/               # API route handlers
+│   ├── schemas/              # Pydantic request/response models
+│   ├── requirements.txt      # Python dependencies
+│   └── .env                  # Environment variables (not committed)
+│
+├── frontend/                 # React application
+│   ├── public/
+│   ├── src/
+│   │   ├── components/       # Reusable UI components
+│   │   ├── pages/            # Page-level views
+│   │   ├── services/         # API client
+│   │   └── App.jsx
+│   └── package.json
+│
+├── .gitignore
+├── package-lock.json
+└── README.md
+```
+
+> **Note:** Adjust file and folder names above to match your actual implementation.
+
+---
+
+## 8. Getting Started
+
+### Prerequisites
+
+| Requirement | Version |
+|---|---|
+| Python | 3.10 or higher |
+| Node.js | 18 or higher |
+| npm | 9 or higher |
+| Gemini API Key | [Get one from Google AI Studio](https://aistudio.google.com/) |
+
+### 8.1 Clone the Repository
+
+```bash
+git clone https://github.com/Mymudh/agentic-software-development-assistant.git
+cd agentic-software-development-assistant
+```
+
+### 8.2 Backend Setup
+
+```bash
+cd backend
+
+# Create and activate a virtual environment
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+Create a `.env` file inside `backend/` (see [Configuration](#9-configuration)), then start the server:
+
+```bash
+uvicorn main:app --reload --port 8000
+```
+
+The API will be available at `http://localhost:8000` and interactive docs at `http://localhost:8000/docs`.
+
+### 8.3 Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The app will be available at `http://localhost:5173` (Vite) or `http://localhost:3000` (CRA).
+
+---
+
+## 9. Configuration
+
+### Backend `.env`
+
+```env
+# LLM provider
+GOOGLE_API_KEY=your_gemini_api_key_here
+MODEL_NAME=gemini-1.5-flash
+
+# Server
+HOST=0.0.0.0
+PORT=8000
+
+# CORS
+ALLOWED_ORIGINS=http://localhost:5173,https://ai-coding-agent-omega-six.vercel.app
+```
+
+### Frontend `.env`
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+| Variable | Description | Required |
+|---|---|---|
+| `GOOGLE_API_KEY` | API key for Google Gemini | Yes |
+| `MODEL_NAME` | Gemini model identifier | No |
+| `ALLOWED_ORIGINS` | Comma-separated list of allowed CORS origins | Yes |
+| `VITE_API_BASE_URL` | Backend URL used by the frontend | Yes |
+
+> Never commit `.env` files. They are already excluded through `.gitignore`.
+
+---
+
+## 10. API Reference
+
+> Endpoint names below are illustrative. Update them to match your routes. Full interactive documentation is available at `/docs` (Swagger UI) and `/redoc`.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Service health check |
+| `POST` | `/api/generate` | Generate code from a natural-language prompt |
+| `POST` | `/api/analyze` | Analyze code quality and structure |
+| `POST` | `/api/debug` | Diagnose an error and suggest a fix |
+| `POST` | `/api/explain` | Explain what a code snippet does |
+| `POST` | `/api/refactor` | Refactor code for readability and maintainability |
+
+### Example Request
+
+```http
+POST /api/debug
+Content-Type: application/json
+```
+
+```json
+{
+  "language": "python",
+  "code": "def add(a, b):\n    return a + c",
+  "error": "NameError: name 'c' is not defined"
+}
+```
+
+### Example Response
+
+```json
+{
+  "status": "success",
+  "root_cause": "Variable 'c' is undefined; the parameter is named 'b'.",
+  "fixed_code": "def add(a, b):\n    return a + b",
+  "explanation": "The function referenced a variable that was never declared."
+}
+```
+
+---
+
+## 11. Usage Examples
+
+**Generate code**
+
+> "Write a Python function that validates an email address using regex and include unit tests."
+
+**Debug an error**
+
+> Paste your code plus the traceback and ask: "Why is this failing and how do I fix it?"
+
+**Analyze code**
+
+> "Review this class for performance issues and suggest improvements."
+
+**Explain code**
+
+> "Explain this recursive function step by step."
+
+---
+
+## 12. Deployment
+
+```mermaid
+flowchart LR
+    DEV[Developer Push] --> GH[(GitHub Repository)]
+    GH --> VCL[Vercel<br/>Frontend Hosting]
+    GH --> BE[Backend Host<br/>Render / Railway / Cloud Run]
+    VCL <-->|REST API| BE
+    BE --> GEM[(Google Gemini API)]
+```
+
+| Component | Suggested Platform |
+|---|---|
+| Frontend | Vercel (live deployment is configured) |
+| Backend | Render, Railway, Google Cloud Run, or any container host |
+
+### Optional: Docker
+
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY backend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/ .
+EXPOSE 8000
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+---
+
+## 13. Roadmap
+
+- [x] Core code generation
+- [x] Code analysis and debugging
+- [x] React web interface
+- [ ] Streaming responses (token-by-token)
+- [ ] Multi-file project context and repository indexing (RAG)
+- [ ] GitHub integration (PR review, issue triage)
+- [ ] Support for additional LLM providers
+- [ ] Automated test execution in a sandbox
+- [ ] User authentication and saved sessions
+- [ ] VS Code extension
+
+---
+
+## 14. Contributing
+
+Contributions are welcome.
+
+1. **Fork** the repository
+2. **Create** a feature branch
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+3. **Commit** your changes
+   ```bash
+   git commit -m "feat: add your feature"
+   ```
+4. **Push** to your branch
+   ```bash
+   git push origin feature/your-feature-name
+   ```
+5. **Open** a Pull Request
+
+Please follow [Conventional Commits](https://www.conventionalcommits.org/) and keep pull requests focused.
+
+---
+
+## 15. Security
+
+- API keys are loaded from environment variables and never hard-coded.
+- Do not paste secrets or proprietary credentials into prompts.
+- Review all AI-generated code before running it in production.
+
+To report a vulnerability, please open a private security advisory under the **Security** tab of this repository.
+
+---
+
+## 16. License
+
+This project is licensed under the **MIT License**. See the `LICENSE` file for details.
+
+---
+
+## 17. Author
+
+**Mymudh**
+
+- GitHub: [@Mymudh](https://github.com/Mymudh)
+
+<div align="center">
+
+If you find this project useful, please consider giving it a ⭐
+
+</div>
