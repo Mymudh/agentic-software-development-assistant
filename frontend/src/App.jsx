@@ -1,7 +1,12 @@
-﻿import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./index.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
+/* Design size of the hero illustration. It is scaled to fit its column,
+   so it can never cross the border at any screen size or zoom level. */
+const VISUAL_W = 640;
+const VISUAL_H = 580;
 
 const features = [
   {
@@ -85,6 +90,29 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [openFaq, setOpenFaq] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
+
+  /* ---------- Hero illustration: scale to fit its column ---------- */
+  const visualFrameRef = useRef(null);
+  const [visualScale, setVisualScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const el = visualFrameRef.current;
+    if (!el) return;
+
+    const update = () => {
+      const width = el.clientWidth;
+      if (width > 0) {
+        setVisualScale(Math.min(1, width / VISUAL_W));
+      }
+    };
+
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -1833,66 +1861,92 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
               </div>
             </div>
 
-            <div className="hero-visual">
-              <div className="visual-glow" />
+            {/* Frame takes the column's width; the illustration inside is
+                drawn at its design size and scaled to fit exactly. */}
+            <div
+              className="hero-visual-frame"
+              ref={visualFrameRef}
+              style={{
+                width: "100%",
+                minWidth: 0,
+                height: VISUAL_H * visualScale,
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "flex-start"
+              }}
+            >
+              <div
+                className="hero-visual"
+                style={{
+                  flex: "none",
+                  width: VISUAL_W,
+                  maxWidth: "none",
+                  height: VISUAL_H,
+                  margin: 0,
+                  transform: `scale(${visualScale})`,
+                  transformOrigin: "top center"
+                }}
+              >
+                <div className="visual-glow" />
 
-              <div className="floating-chip chip-one">
-                <span>✦</span>
-                Code Generation
-              </div>
-
-              <div className="floating-chip chip-two">
-                <span>⌕</span>
-                AI Reasoning
-              </div>
-
-              <div className="floating-chip chip-three">
-                <span>✓</span>
-                Error Detection
-              </div>
-
-              <div className="code-orbit orbit-one" />
-              <div className="code-orbit orbit-two" />
-
-              <div className="agent-scene">
-                <div className="agent-platform">
-                  <div className="platform-line line-one" />
-                  <div className="platform-line line-two" />
-                  <div className="platform-line line-three" />
-                  <div className="platform-line line-four" />
+                <div className="floating-chip chip-one">
+                  <span>✦</span>
+                  Code Generation
                 </div>
 
-                <div className="agent-card">
-                  <div className="window-bar">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-
-                  <div className="code-line long" />
-                  <div className="code-line medium" />
-                  <div className="code-line short" />
-                  <div className="code-line long second" />
-                  <div className="code-line medium second" />
-                  <div className="code-line short second" />
-
-                  <div className="agent-pulse">
-                    <div className="pulse-core">AI</div>
-                    <div className="pulse-ring ring-one" />
-                    <div className="pulse-ring ring-two" />
-                    <div className="pulse-ring ring-three" />
-                  </div>
+                <div className="floating-chip chip-two">
+                  <span>⌕</span>
+                  AI Reasoning
                 </div>
 
-                <div className="floating-code-card">
-                  <span className="mini-dot red" />
-                  <span className="mini-dot yellow" />
-                  <span className="mini-dot green" />
+                <div className="floating-chip chip-three">
+                  <span>✓</span>
+                  Error Detection
+                </div>
 
-                  <div className="mini-code one" />
-                  <div className="mini-code two" />
-                  <div className="mini-code three" />
-                  <div className="mini-code four" />
+                <div className="code-orbit orbit-one" />
+                <div className="code-orbit orbit-two" />
+
+                <div className="agent-scene">
+                  <div className="agent-platform">
+                    <div className="platform-line line-one" />
+                    <div className="platform-line line-two" />
+                    <div className="platform-line line-three" />
+                    <div className="platform-line line-four" />
+                  </div>
+
+                  <div className="agent-card">
+                    <div className="window-bar">
+                      <span />
+                      <span />
+                      <span />
+                    </div>
+
+                    <div className="code-line long" />
+                    <div className="code-line medium" />
+                    <div className="code-line short" />
+                    <div className="code-line long second" />
+                    <div className="code-line medium second" />
+                    <div className="code-line short second" />
+
+                    <div className="agent-pulse">
+                      <div className="pulse-core">AI</div>
+                      <div className="pulse-ring ring-one" />
+                      <div className="pulse-ring ring-two" />
+                      <div className="pulse-ring ring-three" />
+                    </div>
+                  </div>
+
+                  <div className="floating-code-card">
+                    <span className="mini-dot red" />
+                    <span className="mini-dot yellow" />
+                    <span className="mini-dot green" />
+
+                    <div className="mini-code one" />
+                    <div className="mini-code two" />
+                    <div className="mini-code three" />
+                    <div className="mini-code four" />
+                  </div>
                 </div>
               </div>
             </div>
