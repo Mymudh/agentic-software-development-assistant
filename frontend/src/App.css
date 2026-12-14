@@ -1890,3 +1890,42 @@ button,input{
     transition:none!important;
   }
 }
+
+/* =========================================================
+   QUICK SEARCH SIZE + SCROLL PERFORMANCE
+   ========================================================= */
+html {
+  scroll-behavior: auto;
+}
+
+.search-wrapper {
+  width: min(360px, 100%) !important;
+  height: 38px !important;
+}
+
+.search-results {
+  width: min(360px, 100%) !important;
+}
+
+html.is-scrolling .scene,
+html.is-scrolling .database-stack,
+html.is-scrolling .core-ring,
+html.is-scrolling .orbit,
+html.is-scrolling .floating-node,
+html.is-scrolling .ambient {
+  animation-play-state: paused !important;
+}
+
+html.is-scrolling .navbar,
+html.is-scrolling .db-layer,
+html.is-scrolling .floating-node {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@media (max-width: 620px) {
+  .search-wrapper {
+    width: min(100%, 360px) !important;
+    height: 38px !important;
+  }
+}

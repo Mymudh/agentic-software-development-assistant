@@ -11,7 +11,7 @@ const VISUAL_H = 580;
 const features = [
   {
     id: "generate",
-    icon: "⚡",
+    icon: "</>",
     title: "Generate Code",
     text: "Describe what you want to build and let the AI create the solution.",
     action: "Generate"
@@ -81,6 +81,144 @@ const faqs = [
   }
 ];
 
+
+function renderInlineMarkdown(text, keyPrefix) {
+  const parts = String(text).split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+
+  return parts.map((part, index) => {
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return <code className="response-inline-code" key={`${keyPrefix}-${index}`}>{part.slice(1, -1)}</code>;
+    }
+
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={`${keyPrefix}-${index}`}>{part.slice(2, -2)}</strong>;
+    }
+
+    return <React.Fragment key={`${keyPrefix}-${index}`}>{part}</React.Fragment>;
+  });
+}
+
+function FormattedResponse({ content }) {
+  const source = String(content || "").replace(/\r\n/g, "\n").trim();
+  const lines = source.split("\n");
+  const blocks = [];
+  let paragraph = [];
+  let listItems = [];
+  let listType = "";
+  let codeLines = [];
+  let codeLanguage = "";
+  let inCode = false;
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push(
+        <p className="response-paragraph" key={`p-${blocks.length}`}>
+          {renderInlineMarkdown(paragraph.join(" "), `p-${blocks.length}`)}
+        </p>
+      );
+      paragraph = [];
+    }
+  };
+
+  const flushList = () => {
+    if (!listItems.length) return;
+    const Tag = listType === "ordered" ? "ol" : "ul";
+    blocks.push(
+      <Tag className="response-list" key={`list-${blocks.length}`}>
+        {listItems.map((item, index) => (
+          <li key={index}>{renderInlineMarkdown(item, `li-${blocks.length}-${index}`)}</li>
+        ))}
+      </Tag>
+    );
+    listItems = [];
+    listType = "";
+  };
+
+  const flushCode = () => {
+    const code = codeLines.join("\n").replace(/\n+$/, "");
+    blocks.push(
+      <div className="response-code-card" key={`code-${blocks.length}`}>
+        <div className="response-code-header">
+          <span>{codeLanguage || "CODE"}</span>
+          <button
+            type="button"
+            onClick={() => navigator.clipboard?.writeText(code)}
+            aria-label="Copy code block"
+          >
+            Copy code
+          </button>
+        </div>
+        <pre className="response-code-pre"><code>{code}</code></pre>
+      </div>
+    );
+    codeLines = [];
+    codeLanguage = "";
+  };
+
+  lines.forEach((rawLine) => {
+    const line = rawLine.trim();
+
+    if (line.startsWith("```")) {
+      if (!inCode) {
+        flushParagraph();
+        flushList();
+        inCode = true;
+        codeLanguage = line.slice(3).trim();
+      } else {
+        flushCode();
+        inCode = false;
+      }
+      return;
+    }
+
+    if (inCode) {
+      codeLines.push(rawLine);
+      return;
+    }
+
+    if (!line) {
+      flushParagraph();
+      flushList();
+      return;
+    }
+
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      blocks.push(
+        React.createElement(
+          `h${Math.min(heading[1].length + 1, 4)}`,
+          { className: "response-heading", key: `h-${blocks.length}` },
+          renderInlineMarkdown(heading[2], `h-${blocks.length}`)
+        )
+      );
+      return;
+    }
+
+    const unordered = line.match(/^[-*•]\s+(.+)$/);
+    const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      flushParagraph();
+      const nextType = ordered ? "ordered" : "unordered";
+      if (listType && listType !== nextType) flushList();
+      listType = nextType;
+      listItems.push((unordered || ordered)[1]);
+      return;
+    }
+
+    flushList();
+    paragraph.push(line);
+  });
+
+  flushParagraph();
+  flushList();
+
+  if (inCode) flushCode();
+
+  return <div className="formatted-response">{blocks}</div>;
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState("generate");
   const [prompt, setPrompt] = useState("");
@@ -112,6 +250,26 @@ function App() {
     observer.observe(el);
 
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    let scrollTimer;
+
+    const handleScroll = () => {
+      document.documentElement.classList.add("is-scrolling");
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        document.documentElement.classList.remove("is-scrolling");
+      }, 140);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.clearTimeout(scrollTimer);
+      document.documentElement.classList.remove("is-scrolling");
+    };
   }, []);
 
   useEffect(() => {
@@ -204,7 +362,9 @@ function App() {
 
     if (element) {
       element.scrollIntoView({
-        behavior: "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
         block: "start"
       });
     }
@@ -520,13 +680,17 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
         }
 
         .professional-tab-icon {
-          width: 30px;
-          height: 30px;
+          width: 24px;
+          height: 24px;
+          flex: 0 0 24px;
           display: grid;
           place-items: center;
-          border-radius: 9px;
+          border-radius: 7px;
           background: rgba(255,255,255,.045);
-          font-size: 14px;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: -1px;
+          line-height: 1;
         }
 
         .professional-tab.active .professional-tab-icon {
@@ -1141,8 +1305,8 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
         }
 
         .search-wrapper {
-          width: min(620px, 100%);
-          height: 52px;
+          width: min(460px, 100%);
+          height: 44px;
           margin: 0 auto;
           display: flex;
           align-items: center;
@@ -1184,16 +1348,16 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
         }
 
         .search-icon {
-          width: 28px;
-          height: 28px;
+          width: 24px;
+          height: 24px;
           display: grid;
           place-items: center;
-          flex: 0 0 28px;
+          flex: 0 0 24px;
           border: 1px solid rgba(103,135,255,.18);
           border-radius: 8px;
           background: rgba(84,111,221,.10);
           color: #79a0ff;
-          font-size: 17px !important;
+          font-size: 14px !important;
         }
 
         .search-wrapper input {
@@ -1204,7 +1368,7 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
           outline: 0;
           background: transparent;
           color: #eaf0ff;
-          font-size: 13px;
+          font-size: 12px;
           font-weight: 550;
         }
 
@@ -1241,8 +1405,8 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
         }
 
         .search-results {
-          width: min(620px, 100%);
-          max-height: 360px;
+          width: min(460px, 100%);
+          max-height: 320px;
           overflow: auto;
           margin: 10px auto 0;
           padding: 8px;
@@ -1396,7 +1560,8 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
           }
 
           .search-wrapper {
-            height: 50px;
+            width: min(100%, 460px);
+            height: 44px;
           }
 
           .search-shortcut {
@@ -1688,9 +1853,9 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
         }
 
         .search-wrapper {
-          width: min(560px, 100%) !important;
-          height: 50px !important;
-          border-radius: 13px !important;
+          width: min(460px, 100%) !important;
+          height: 44px !important;
+          border-radius: 11px !important;
         }
 
         .search-wrapper::after {
@@ -1759,6 +1924,353 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
           }
         }
       `}</style>
+
+      <style>{`
+        /* Compact ChatGPT/Gemini-style prompt composer */
+        .ai-prompt-composer {
+          position: relative;
+          width: 100%;
+          padding: 13px 15px 10px;
+          border: 1px solid rgba(112,137,198,.25);
+          border-radius: 19px;
+          background: linear-gradient(145deg, rgba(8,13,27,.98), rgba(5,9,19,.98));
+          box-shadow: 0 14px 38px rgba(0,0,0,.20), inset 0 1px 0 rgba(255,255,255,.035);
+          transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+        }
+
+        .ai-prompt-composer:focus-within {
+          border-color: rgba(111,137,255,.62);
+          box-shadow: 0 0 0 3px rgba(91,92,255,.09), 0 18px 45px rgba(0,0,0,.25);
+        }
+
+        .ai-prompt-composer .professional-textarea {
+          display: block;
+          width: 100%;
+          min-height: 48px !important;
+          max-height: 190px;
+          height: auto;
+          padding: 7px 3px 12px !important;
+          resize: vertical;
+          border: 0 !important;
+          border-radius: 0 !important;
+          outline: 0 !important;
+          background: transparent !important;
+          background-image: none !important;
+          box-shadow: none !important;
+          color: #eaf0ff;
+          font-family: inherit;
+          font-size: 14px !important;
+          line-height: 1.6;
+        }
+
+        .ai-prompt-composer .professional-textarea::placeholder {
+          color: #7886a3;
+        }
+
+        .ai-prompt-composer .professional-textarea:focus {
+          border: 0 !important;
+          box-shadow: none !important;
+        }
+
+        .ai-composer-bottom {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          min-height: 38px;
+        }
+
+        .ai-composer-meta {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          color: #7886a3;
+          font-size: 11px;
+        }
+
+        .ai-composer-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #8b7cff;
+          box-shadow: 0 0 10px rgba(139,124,255,.6);
+        }
+
+        .ai-composer-divider {
+          color: #46536d;
+        }
+
+        .ai-composer-send {
+          min-width: 74px !important;
+          min-height: 34px !important;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 9px;
+          padding: 0 13px !important;
+          border-radius: 11px !important;
+          font-size: 12px !important;
+          box-shadow: 0 7px 20px rgba(79,83,220,.25) !important;
+        }
+
+        .ai-composer-send span {
+          font-size: 17px;
+          line-height: 1;
+        }
+
+        .ai-editor-footer {
+          margin-top: 9px !important;
+        }
+
+        .ai-editor-footer .editor-info {
+          gap: 13px;
+          font-size: 10px;
+        }
+
+        @media (max-width: 620px) {
+          .ai-prompt-composer {
+            padding: 11px 12px 9px;
+            border-radius: 16px;
+          }
+
+          .ai-prompt-composer .professional-textarea {
+            min-height: 46px !important;
+            font-size: 13px !important;
+          }
+
+          .ai-composer-send {
+            min-width: 68px !important;
+          }
+        }
+      `}</style>
+
+      <style>{`
+        /* Compact the separate Quick Search field as well */
+        .search-wrapper {
+          width: min(360px, 100%) !important;
+          height: 38px !important;
+          gap: 8px !important;
+          padding: 0 9px 0 11px !important;
+          border-radius: 10px !important;
+          transform: none !important;
+          box-shadow: 0 8px 22px rgba(0,0,0,.22) !important;
+        }
+
+        .search-wrapper:focus-within {
+          transform: none !important;
+          box-shadow: 0 0 0 3px rgba(91,92,255,.08) !important;
+        }
+
+        .search-icon {
+          width: 20px !important;
+          height: 20px !important;
+          flex-basis: 20px !important;
+          font-size: 12px !important;
+        }
+
+        .search-wrapper input {
+          font-size: 11px !important;
+        }
+
+        .search-shortcut {
+          padding: 3px 6px !important;
+          font-size: 8px !important;
+        }
+
+        .search-clear {
+          width: 22px !important;
+          height: 22px !important;
+          font-size: 14px !important;
+        }
+
+        .search-results {
+          width: min(360px, 100%) !important;
+        }
+
+        /* Reduce paint/compositing work during scrolling */
+        html.is-scrolling *,
+        html.is-scrolling *::before,
+        html.is-scrolling *::after {
+          scroll-behavior: auto !important;
+        }
+
+        html.is-scrolling .scene,
+        html.is-scrolling .database-stack,
+        html.is-scrolling .core-ring,
+        html.is-scrolling .orbit,
+        html.is-scrolling .floating-node,
+        html.is-scrolling .ambient,
+        html.is-scrolling .toolbar-live,
+        html.is-scrolling .workspace-loading-orb,
+        html.is-scrolling .professional-workspace-card::after,
+        html.is-scrolling .enhanced-workspace::after {
+          animation-play-state: paused !important;
+        }
+
+        html.is-scrolling .professional-workspace-card,
+        html.is-scrolling .navbar,
+        html.is-scrolling .db-layer,
+        html.is-scrolling .floating-node {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+
+        html.is-scrolling .professional-workspace-card,
+        html.is-scrolling .search-wrapper,
+        html.is-scrolling .feature-card,
+        html.is-scrolling .workflow-card,
+        html.is-scrolling .preview-window {
+          transition: none !important;
+        }
+
+        @media (max-width: 620px) {
+          .search-wrapper {
+            width: min(100%, 360px) !important;
+            height: 38px !important;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          html {
+            scroll-behavior: auto !important;
+          }
+        }
+      `}</style>
+      <style>{`
+
+        .professional-response-box {
+          padding: 20px !important;
+          overflow-x: hidden !important;
+        }
+
+        .formatted-response {
+          width: 100%;
+          color: #d8e1f2;
+          font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+          font-size: 14px;
+          line-height: 1.75;
+          overflow-wrap: anywhere;
+        }
+
+        .response-paragraph {
+          margin: 0 0 14px;
+          color: #cbd5e1;
+          line-height: 1.8;
+        }
+
+        .response-heading {
+          margin: 22px 0 10px;
+          color: #f1f5ff;
+          font-size: 17px;
+          font-weight: 750;
+          line-height: 1.4;
+        }
+
+        .response-heading:first-child {
+          margin-top: 0;
+        }
+
+        .response-list {
+          margin: 8px 0 16px;
+          padding-left: 24px;
+          color: #cbd5e1;
+        }
+
+        .response-list li {
+          margin: 5px 0;
+          padding-left: 4px;
+        }
+
+        .response-inline-code {
+          padding: 2px 6px;
+          border: 1px solid rgba(120,145,210,.18);
+          border-radius: 5px;
+          background: rgba(100,120,180,.12);
+          color: #a9c5ff;
+          font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+          font-size: .9em;
+        }
+
+        .response-code-card {
+          margin: 14px 0 20px;
+          overflow: hidden;
+          border: 1px solid rgba(112,139,255,.2);
+          border-radius: 12px;
+          background: #080e1a;
+        }
+
+        .response-code-header {
+          min-height: 36px;
+          padding: 6px 11px 6px 14px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          border-bottom: 1px solid rgba(255,255,255,.07);
+          background: rgba(255,255,255,.025);
+          color: #91a4c5;
+          font-size: 10px;
+          font-weight: 750;
+          letter-spacing: .8px;
+          text-transform: uppercase;
+        }
+
+        .response-code-header button {
+          padding: 5px 9px;
+          border: 1px solid rgba(120,145,210,.2);
+          border-radius: 6px;
+          background: rgba(255,255,255,.04);
+          color: #b8c7e3;
+          font-size: 10px;
+        }
+
+        .response-code-header button:hover {
+          border-color: rgba(112,139,255,.5);
+          color: #fff;
+        }
+
+        .response-code-pre {
+          margin: 0;
+          padding: 16px 18px;
+          overflow-x: auto;
+          color: #dce7fa;
+          background: transparent;
+          font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+          font-size: 12px;
+          line-height: 1.75;
+          tab-size: 4;
+          white-space: pre;
+        }
+
+        .response-code-pre code {
+          font: inherit;
+          color: inherit;
+        }
+
+        .formatted-response strong {
+          color: #f3f6ff;
+          font-weight: 700;
+        }
+
+        @media (max-width: 620px) {
+          .professional-response-box {
+            padding: 13px !important;
+          }
+
+          .formatted-response {
+            font-size: 13px;
+          }
+
+          .response-code-pre {
+            padding: 13px;
+            font-size: 11px;
+          }
+        }
+
+      `}</style>
+
+
+
 
       <div className="background-grid" />
       <div className="ambient ambient-one" />
@@ -2088,7 +2600,7 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
                 }`}
                 onClick={() => setActiveTab("generate")}
               >
-                <span className="professional-tab-icon">⚡</span>
+                <span className="professional-tab-icon">&lt;/&gt;</span>
                 <span>Generate</span>
               </button>
 
@@ -2170,19 +2682,41 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
                   </span>
                 </div>
 
-                <textarea
-                  className="professional-textarea"
-                  value={prompt}
-                  onChange={(event) => setPrompt(event.target.value)}
-                  onKeyDown={handlePromptKey}
-                  placeholder={
-                    activeTab === "generate"
-                      ? "Describe the application or feature you want to build..."
-                      : activeTab === "analyze"
-                        ? "Paste your code and explain what you want analyzed..."
-                        : "Paste your code or error and explain what needs to be fixed..."
-                  }
-                />
+                <div className="ai-prompt-composer">
+                  <textarea
+                    className="professional-textarea"
+                    value={prompt}
+                    onChange={(event) => setPrompt(event.target.value)}
+                    onKeyDown={handlePromptKey}
+                    placeholder={
+                      activeTab === "generate"
+                        ? "Describe what you want to build..."
+                        : activeTab === "analyze"
+                          ? "Paste your code and describe what you want analyzed..."
+                          : "Paste your code or error and describe what needs fixing..."
+                    }
+                    rows={2}
+                  />
+
+                  <div className="ai-composer-bottom">
+                    <div className="ai-composer-meta">
+                      <span className="ai-composer-dot" />
+                      <span>AI Agent</span>
+                      <span className="ai-composer-divider">·</span>
+                      <span>{prompt.length} characters</span>
+                    </div>
+
+                    <button
+                      className="run-agent-button ai-composer-send"
+                      onClick={runAgent}
+                      disabled={loading}
+                      aria-label={loading ? "Processing request" : "Run AI agent"}
+                    >
+                      {loading ? "Working..." : "Run"}
+                      <span>{loading ? "…" : "↑"}</span>
+                    </button>
+                  </div>
+                </div>
 
                 <div className="workspace-template-row">
                   {activeTab === "generate" && (
@@ -2275,21 +2809,11 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
                   )}
                 </div>
 
-                <div className="editor-footer">
+                <div className="editor-footer ai-editor-footer">
                   <div className="editor-info">
-                    <span>{prompt.length} characters</span>
-                    <span>AI Agent</span>
                     <span>FastAPI</span>
+                    <span>Ctrl + Enter to run</span>
                   </div>
-
-                  <button
-                    className="run-agent-button"
-                    onClick={runAgent}
-                    disabled={loading}
-                  >
-                    {loading ? "Processing..." : "Run Agent"}
-                    <span>→</span>
-                  </button>
                 </div>
               </div>
 
@@ -2330,7 +2854,7 @@ Make sure your FastAPI backend is running and that the corresponding endpoint ex
                       </div>
                     </div>
                   ) : response ? (
-                    <pre>{response}</pre>
+                    <FormattedResponse content={response} />
                   ) : (
                     <div className="workspace-empty">
                       <div className="workspace-empty-orb">
