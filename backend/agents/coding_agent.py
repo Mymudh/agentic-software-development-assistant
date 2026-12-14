@@ -437,3 +437,57 @@ def fix_code(prompt: str) -> str:
         prompt=prompt,
         operation="fix"
     )
+
+def generate_response_stream(prompt: str, operation: str = "generate"):
+    if not prompt or not prompt.strip():
+        raise ValueError("Prompt cannot be empty.")
+
+    final_prompt = build_prompt(prompt=prompt, operation=operation)
+    errors = []
+
+    for model in MODELS:
+        received_content = False
+        try:
+            stream = client.models.generate_content_stream(
+                model=model,
+                contents=final_prompt,
+                config=types.GenerateContentConfig(
+                    temperature=0.1,
+                    max_output_tokens=8192
+                )
+            )
+
+            for chunk in stream:
+                chunk_text = getattr(chunk, "text", None)
+                if chunk_text:
+                    received_content = True
+                    yield chunk_text
+
+            if received_content:
+                return
+
+            errors.append(f"{model}: Empty response received.")
+
+        except Exception as error:
+            if received_content:
+                raise RuntimeError(
+                    f"Gemini streaming stopped after partial output: {error}"
+                ) from error
+            errors.append(f"{model}: {str(error)}")
+
+    raise RuntimeError(
+        "Gemini request failed on all configured models. " + " | ".join(errors)
+    )
+
+
+def coding_agent_stream(prompt: str):
+    yield from generate_response_stream(prompt=prompt, operation="generate")
+
+
+def analyze_code_stream(prompt: str):
+    yield from generate_response_stream(prompt=prompt, operation="analyze")
+
+
+def fix_code_stream(prompt: str):
+    yield from generate_response_stream(prompt=prompt, operation="fix")
+
